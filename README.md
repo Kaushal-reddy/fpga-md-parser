@@ -63,6 +63,7 @@ make hello        # Verilator toolchain check (counter + waveform)
 make msg-test     # message format: byte positions, round trips, rejects
 make gen-test     # generator: same seed = same bytes, 100k messages all valid
 make golden-test  # golden model: hand-worked messages, reject counts match the generator
+make lint         # parser RTL, all Verilator warnings on (not part of make test yet)
 make gen-sample   # 10 messages printed as text and as hex
 ```
 

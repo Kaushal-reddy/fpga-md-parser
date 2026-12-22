@@ -4,7 +4,7 @@ CXX       ?= g++
 CXXFLAGS  := -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude
 BUILD     := build
 
-.PHONY: all test hello hello-wave msg-test gen gen-sample gen-test golden golden-test clean
+.PHONY: all test hello hello-wave msg-test gen gen-sample gen-test golden golden-test lint clean
 
 all: test
 
@@ -91,6 +91,11 @@ golden-test: $(BUILD)/model/gen $(BUILD)/model/golden $(BUILD)/model/test_golden
 	test $$(grep -vc '^rejects' $(BUILD)/gold.txt) -eq 100000
 	grep '^rejects' $(BUILD)/gold.txt | diff $(BUILD)/want.txt -
 	@echo "golden-test: PASS"
+
+# ---- Parser RTL ------------------------------------------------------------------
+
+lint:
+	$(VERILATOR) --lint-only -Wall --top-module parser rtl/parser.sv
 
 clean:
 	rm -rf $(BUILD)
