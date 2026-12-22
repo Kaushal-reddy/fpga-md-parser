@@ -50,14 +50,24 @@ gen-sample: $(BUILD)/model/gen
 	xxd -c 24 -g 8 $(BUILD)/sample.bin
 
 # Same seed gives identical bytes; a different seed does not; every message
-# in a long stream decodes and refers only to live orders
+# in a long stream decodes and refers only to live orders. The checksum pins
+# seed 42, so new generator options cannot quietly change the default stream.
+GEN_SHA := 8365fa01ca444f23403948ee40430c49e1b0518ca2a0d5cf9bae2415b136af10
+
 gen-test: $(BUILD)/model/gen $(BUILD)/model/check_stream
 	$(BUILD)/model/gen --seed 42 --count 100000 --out $(BUILD)/gen_a.bin
 	$(BUILD)/model/gen --seed 42 --count 100000 --out $(BUILD)/gen_b.bin
 	$(BUILD)/model/gen --seed 43 --count 100000 --out $(BUILD)/gen_c.bin
 	cmp $(BUILD)/gen_a.bin $(BUILD)/gen_b.bin
 	! cmp -s $(BUILD)/gen_a.bin $(BUILD)/gen_c.bin
+	echo "$(GEN_SHA)  $(BUILD)/gen_a.bin" | sha256sum -c -
 	$(BUILD)/model/check_stream $(BUILD)/gen_a.bin
+	$(BUILD)/model/gen --seed 42 --count 100000 --bad-pct 10 --out $(BUILD)/mix_a.bin
+	$(BUILD)/model/gen --seed 42 --count 100000 --bad-pct 10 --gap-pct 20 \
+		--gaps $(BUILD)/mix_b.gaps --out $(BUILD)/mix_b.bin
+	cmp $(BUILD)/mix_a.bin $(BUILD)/mix_b.bin
+	test $$(stat -c %s $(BUILD)/mix_b.gaps) -eq 300000
+	$(BUILD)/model/check_stream $(BUILD)/mix_a.bin --allow-bad
 	@echo "gen-test: PASS"
 
 clean:

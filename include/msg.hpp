@@ -144,6 +144,16 @@ enum class DecodeStatus : std::uint8_t {
     NonZeroPad,   // padding bytes are not all zero
 };
 
+inline const char* status_name(DecodeStatus s) {
+    switch (s) {
+    case DecodeStatus::Ok:         return "Ok";
+    case DecodeStatus::BadType:    return "BadType";
+    case DecodeStatus::BadSide:    return "BadSide";
+    case DecodeStatus::NonZeroPad: return "NonZeroPad";
+    }
+    return "?";
+}
+
 struct Decoded {
     DecodeStatus status = DecodeStatus::BadType;
     Msg          msg{};   // valid only when status == Ok

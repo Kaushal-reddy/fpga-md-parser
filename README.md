@@ -65,4 +65,4 @@ make gen-test     # generator: same seed = same bytes, 100k messages all valid
 make gen-sample   # 10 messages printed as text and as hex
 ```
 
-Generator on its own: `build/model/gen --seed 1 --count 1000 --out stream.bin [--print]`.
+Generator on its own: `build/model/gen --seed 1 --count 1000 --out stream.bin [--bad-pct 10] [--gaps stream.gaps --gap-pct 20] [--print]`. The gaps file holds one byte per 64-bit word: the idle cycles to insert before it.

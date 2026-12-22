@@ -1,11 +1,13 @@
 // Checks a generated stream: whole messages only, every message decodes,
 // Add ids are new, and Cancels/Executes refer to live orders for no more
-// than their remaining quantity. Used by `make gen-test`.
+// than their remaining quantity. With --allow-bad, malformed messages are
+// counted and skipped instead. Used by `make gen-test`.
 //
-// Usage: check_stream FILE
+// Usage: check_stream FILE [--allow-bad]
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <unordered_map>
 
@@ -14,8 +16,9 @@
 using namespace md;
 
 int main(int argc, char** argv) {
-    if (argc != 2) {
-        std::fprintf(stderr, "usage: check_stream FILE\n");
+    const bool allow_bad = argc == 3 && !std::strcmp(argv[2], "--allow-bad");
+    if (argc != 2 && !allow_bad) {
+        std::fprintf(stderr, "usage: check_stream FILE [--allow-bad]\n");
         return 2;
     }
     std::ifstream f(argv[1], std::ios::binary | std::ios::ate);
@@ -32,11 +35,16 @@ int main(int argc, char** argv) {
 
     std::unordered_map<std::uint32_t, std::uint32_t> live;   // order id -> remaining qty
     const std::size_t count = size / kMsgBytes;
+    std::size_t bad = 0;
     for (std::size_t n = 0; n < count; ++n) {
         Bytes b;
         f.read(reinterpret_cast<char*>(b.data()), static_cast<std::streamsize>(b.size()));
         const Decoded d = decode(b);
         if (d.status != DecodeStatus::Ok) {
+            if (allow_bad) {
+                ++bad;
+                continue;
+            }
             std::printf("FAIL: message %zu does not decode (status %d)\n", n, static_cast<int>(d.status));
             return 1;
         }
@@ -56,6 +64,7 @@ int main(int argc, char** argv) {
         }
         if ((it->second -= qty) == 0) live.erase(it);
     }
-    std::printf("check_stream: %zu messages OK, %zu orders live at end\n", count, live.size());
+    std::printf("check_stream: %zu valid, %zu malformed, %zu orders live at end\n", count - bad, bad,
+                live.size());
     return 0;
 }
