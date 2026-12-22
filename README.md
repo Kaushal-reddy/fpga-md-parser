@@ -1,7 +1,5 @@
 # FPGA market-data message parser
 
-Project 1 of my Optiver Career Kickstarter prep. Timeline: Mon 21 Dec to Sat 26 Dec 2026.
-
 A streaming parser in Verilog that takes a byte stream of binary market-data messages (Add, Cancel, Execute), splits it into messages, extracts the fields, and maps each symbol to a small internal id. Every output is checked against a C++ golden model in Verilator. The design is then built in Vivado for the Kria KV260 to get latency and timing numbers.
 
 Status: in progress.
@@ -44,22 +42,9 @@ Prices are unsigned ticks with 4 implied decimals (1 000 000 = 100.0000). Symbol
 - VS Code (Verilog and C++ extensions)
 - Vivado, KV260 target, for synthesis and timing at the end
 
-## Plan
-
-| Day | Work | Done when |
-|---|---|---|
-| Mon 21 Dec | Set up WSL2/Ubuntu, Verilator 5.x, GTKWave, VS Code extensions. Create the repo skeleton. Write `msg.hpp`. Start the C++ generator. | Verilator builds a hello-world module; `msg.hpp` compiles; generator writes a few messages to a file |
-| Tue 22 Dec | Finish the generator (random mix, gaps, bad messages). Write the golden model. Write the parser RTL. | Golden model decodes generator output; parser RTL lints clean |
-| Wed 23 Dec | Parser smoke test. Verilator compare harness (RTL output against the golden model). | A short stream passes the compare with zero mismatches |
-| Thu 24 Dec | Symbol table, top level, hazard test (back-to-back messages, same symbol twice in a row). | Top passes the compare with the symbol table in the path |
-| Fri 25 Dec | Directed tests. Random runs with idle gaps and malformed messages. | All directed tests pass; a long random run passes |
-| Sat 26 Dec | Vivado run on the KV260: latency, Fmax, resources. Write up results. Push to GitHub. Read Ethernet/IP/UDP header formats for Project 2. | Numbers in `results/`, this README updated, repo public |
-
-If it slips past 26 Dec: ship the parser without the symbol table, and add the table after applying on 10 Jan.
-
 ## Results
 
-To be filled in on 26 Dec.
+To be filled in after the Vivado run.
 
 | Metric | Value |
 |---|---|

@@ -5,7 +5,7 @@
 // Cancels and Executes only refer to orders that are still live, and never
 // for more than the order's remaining quantity.
 //
-// Idle gaps and malformed messages are added on day 2 (see the README plan).
+// Idle gaps and malformed messages are not generated yet.
 //
 // Usage: gen --seed N --count N --out FILE [--print]
 
