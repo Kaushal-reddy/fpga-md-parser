@@ -1,0 +1,23 @@
+# Build output
+build/
+obj_dir/
+*.o
+*.a
+*.d
+
+# Waveforms and generated data
+*.vcd
+*.fst
+*.bin
+
+# Vivado
+vivado/*.jou
+vivado/*.log
+vivado/.Xil/
+vivado/build/
+*.str
+
+# Editors and OS
+.vscode/
+*.swp
+.DS_Store
