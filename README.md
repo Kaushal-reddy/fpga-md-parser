@@ -13,17 +13,17 @@ Status: in progress.
 - Handle back-to-back messages, idle gaps in the stream and malformed input without losing alignment.
 - Report latency (cycles and ns), Fmax and resource use from Vivado.
 
-## Message format (draft, to be fixed in `msg.hpp` on day 1)
+## Message format (`include/msg.hpp`)
 
-Fixed-size (24 bytes, zero-padded), big-endian binary messages, loosely modelled on exchange feeds such as ITCH. Every message starts with a 1-byte type.
+Fixed-size (24 bytes, zero-padded), big-endian binary messages, loosely modelled on exchange feeds such as ITCH. Every message starts with a 1-byte ASCII type. The parser receives one 64-bit word per cycle, so each message is 3 words. Because every message is the same size, a malformed message never knocks the stream out of alignment.
 
-| Type | Fields |
+| Type | Layout (byte offset: field, length) |
 |---|---|
-| `A` Add | order id, side, price, quantity, symbol |
-| `X` Cancel | order id, quantity |
-| `E` Execute | order id, quantity |
+| `A` Add | 0: type 1, 1: order id 4, 5: side 1 (`B`/`S`), 6: price 4, 10: quantity 4, 14: symbol 8, 22: padding 2 |
+| `X` Cancel | 0: type 1, 1: order id 4, 5: quantity 4, 9: padding 15 |
+| `E` Execute | 0: type 1, 1: order id 4, 5: quantity 4, 9: padding 15 |
 
-Field widths and the symbol length are set in `msg.hpp` and shared by the generator, the golden model and the RTL parameters.
+Prices are unsigned ticks with 4 implied decimals (1 000 000 = 100.0000). Symbols are 8 ASCII characters, space-padded. A message is rejected if its type is unknown, an Add's side is not `B` or `S`, or any padding byte is non-zero. The offsets in `msg.hpp` are explicit constants, not packed structs, so the generator, the golden model and the RTL all use the same numbers.
 
 ## Structure
 
@@ -70,4 +70,14 @@ To be filled in on 26 Dec.
 
 ## How to run
 
-To be filled in once the harness exists.
+Needs Ubuntu (or WSL2) with `verilator gtkwave g++ make zlib1g-dev`.
+
+```bash
+make test         # everything below
+make hello        # Verilator toolchain check (counter + waveform)
+make msg-test     # message format: byte positions, round trips, rejects
+make gen-test     # generator: same seed = same bytes, 100k messages all valid
+make gen-sample   # 10 messages printed as text and as hex
+```
+
+Generator on its own: `build/model/gen --seed 1 --count 1000 --out stream.bin [--print]`.
